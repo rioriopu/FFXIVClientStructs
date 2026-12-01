@@ -52,7 +52,8 @@ public unsafe partial struct AtkComponentIcon : ICreatable<AtkComponentIcon> {
     [MemberFunction("E8 ?? ?? ?? ?? 4D 8B C4 40 0F B6 D6")]
     public partial void SetFrameLabelId(byte timelineId);
 
-    [MemberFunction("E9 ?? ?? ?? ?? 83 F9 64")]
+    // 2026.11.25 で別の位置にも一致するようになった(固定 4 バイトしかなかった)。関数本体の先頭を指す形へ。
+    [MemberFunction("F3 0F 11 4C 24 ?? 48 83 EC ?? 4C 8B 81 ?? ?? ?? ?? 4D 85 C0 0F 84")]
     public partial void SetCooldownProgress(float progress);
 
     [MemberFunction("E8 ?? ?? ?? ?? 41 8D 47 08")]

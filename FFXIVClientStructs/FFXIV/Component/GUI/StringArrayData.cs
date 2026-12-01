@@ -31,7 +31,9 @@ public unsafe partial struct StringArrayData {
     /// <param name="suppressUpdates">
     /// If <c>false</c> and the value was changed, <see cref="UpdateState"/> will be set to <c>1</c> to request an update on subscribed addons.
     /// </param>
-    [MemberFunction("48 89 6C 24 ?? 56 48 83 EC ?? 49 8B F0 48 8B E9 3B 51"), GenerateStringOverloads]
+    // 2026.11.25 でレジスタ割り当てが変わり 0 hit になった(処理内容は同一)。
+    // レジスタを表すバイトを ?? にし、一意にするため直後の分岐と引数の判定まで含めた。
+    [MemberFunction("48 89 ?? 24 ?? ?? 48 83 EC ?? 49 8B ?? 48 8B ?? 3B 51 ?? 0F 8D ?? ?? ?? ?? 80 7C 24 ?? 00"), GenerateStringOverloads]
     public partial void SetValue(int index, CStringPointer value, bool readBeforeWrite = true, bool managed = true, bool suppressUpdates = false);
 
     /// <summary>

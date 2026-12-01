@@ -9,16 +9,24 @@ namespace FFXIVClientStructs.FFXIV.Client.UI.Misc;
 public unsafe partial struct TofuHelper {
     [FieldOffset(0x10)] public TofuHelperData* Data;
 
-    [MemberFunction("E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 48 8B 07 48 8B CF FF 90 ?? ?? ?? ?? 48 8B D6 48 8B 48 ?? E8 ?? ?? ?? ?? EB")]
+    // 2026.11.25 で opcode が入れ替わり、Tofu 系 4 ハンドラの case 順が
+    // 「Confirmation / Start / RealTime / Stop」から「RealTime / Stop / Start / Confirmation」に変わった。
+    // 旧シグネチャは一意のまま StopSharing を指していた(sigcheck では検出できない)。
+    // StartSharing と RealTime は関数本体が同形で本体からは区別できないため、新しい並びでの位置
+    // (直後が EB、次の case の後が EB と mov eax,imm)で指す。
+    [MemberFunction("E8 ?? ?? ?? ?? EB ?? 48 8B 07 48 8B CF FF 90 ?? ?? ?? ?? 48 8B D6 48 8B 48 ?? E8 ?? ?? ?? ?? EB ?? B8")]
     public partial void HandleStartSharingPacket(ServerIpcSegment<TofuStartSharingPacket>* packet);
 
     [MemberFunction("E8 ?? ?? ?? ?? 66 0F 6F 05 ?? ?? ?? ?? 48 8D 8B")]
     public partial void HandleStopSharingPacket(ServerIpcSegment<TofuStopSharingPacket>* packet);
 
-    [MemberFunction("E8 ?? ?? ?? ?? EB ?? 48 8B 07 48 8B CF FF 90 ?? ?? ?? ?? 48 8B D6")]
+    // 同上の理由で、旧シグネチャは一意のまま StartSharing を指していた。
+    // 新しい並びの先頭(直後が E9、次の case の後も E9)で指す。
+    [MemberFunction("E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 48 8B 07 48 8B CF FF 90 ?? ?? ?? ?? 48 8B D6 48 8B 48 ?? E8 ?? ?? ?? ?? E9")]
     public partial void HandleRealTimeUpdatePacket(ServerIpcSegment<TofuRealTimeUpdatePacket>* packet);
 
-    [MemberFunction("48 83 EC ?? 4C 8B 51 ?? 4D 85 D2 0F 84")]
+    // 2026.11.25 でレジスタ割り当てが r10 → r11 に変わり 0 hit になった。
+    [MemberFunction("48 83 EC ?? 4C 8B 59 ?? 4D 85 DB 0F 84")]
     public partial void HandleTofuConfirmationPacket(ServerIpcSegment<TofuConfirmationPacket>* packet);
 
     [GenerateInterop]

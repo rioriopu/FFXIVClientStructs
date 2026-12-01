@@ -13,7 +13,8 @@ public unsafe partial struct SkeletonUpdater {
     public static partial SkeletonUpdater* Instance();
 
     [FieldOffset(0x08)] private fixed byte Lock[0x28]; // CRITICAL_SECTION, guards SampleJobs
-    /// <summary> Writers are found through TLS block +0x298. </summary>
+    /// <summary> Writers are found through TLS block +0x2C8. </summary>
+    // 2026.11.25 で TLS 内の writer スロットが並び替わり、0x298 から 0x2C8 へ移った。
     [FieldOffset(0x30)] public JobSystem UpdaterJobs; // Client::Graphics::JobSystem<Client::Graphics::Render::SkeletonUpdater,Client::Graphics::Render::SkeletonUpdater::UpdaterJob,8>
     [FieldOffset(0xF0)] public float DeltaTime;
     /// <summary> Havok sample jobs collected by <see cref="UpdaterJobs"/>, run on the Havok job queue after <see cref="SampleAnimations"/> returns. </summary>
@@ -24,6 +25,8 @@ public unsafe partial struct SkeletonUpdater {
     public static partial void SampleAnimations(Skeleton* first, float deltaTime, hkArray<Pointer<hkaSampleBlendJob>>* sampleJobs);
 
     /// <summary> Adds one skeleton to the calling thread's writer of <see cref="UpdaterJobs"/>. </summary>
-    [MemberFunction("40 53 55 41 54 48 83 EC 20 8B 0D ?? ?? ?? ?? 4C 8B E2 65 48 8B 04 25 ?? ?? ?? ?? BD 98 02 00 00")]
+    // 2026.11.25 で TLS スロットの即値が 0x298 → 0x2C8 に変わり 0 hit になった。
+    // この即値を ?? にすると、スロットだけが違う同形の関数 7 つに一致するため、値を固定している。
+    [MemberFunction("40 53 55 41 54 48 83 EC 20 8B 0D ?? ?? ?? ?? 4C 8B E2 65 48 8B 04 25 ?? ?? ?? ?? BD C8 02 00 00")]
     public partial void AppendSkeleton(Skeleton* skeleton);
 }
